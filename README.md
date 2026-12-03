@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 <div align="center">
 
 # ⚡ SWARMFORGE
@@ -20,44 +19,73 @@
 
 ---
 
-## 🎯 Why SWARMFORGE?
+<h2>🎯 Why SWARMFORGE?</h2>
 
-Modern multi-agent frameworks (**LangGraph**, **CrewAI**, **AutoGen**) excel at defining prompts and tools, but lack production systems engineering:
+<p>Modern multi-agent frameworks (<strong>LangGraph</strong>, <strong>CrewAI</strong>, <strong>AutoGen</strong>) excel at defining prompts and tools, but lack production systems engineering:</p>
 
 <div align="center">
 
-| Challenge in Multi-Agent Systems | Traditional Frameworks | ⚡ SWARMFORGE |
-| :--- | :---: | :---: |
-| **Task Scheduling** | Sequential / Naive FCFS | **CPM + HEFT + Simulated Annealing** |
-| **Time vs. Cost Optimization** | None | **Multi-Objective Pareto Frontier** |
-| **Mid-Flight Agent Crash** | Entire pipeline fails | **Fault Isolation & Instant Replan** |
-| **Framework Compatibility** | Locked to one framework | **HTTP Webhooks + Python SDK + MCP** |
-| **Agency Governance** | DIY | **Client Workspaces, Approval Gates & SLA PDF** |
+<table>
+  <thead>
+    <tr>
+      <th align="left">Challenge in Multi-Agent Systems</th>
+      <th align="center">Traditional Frameworks</th>
+      <th align="center">⚡ SWARMFORGE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Task Scheduling</strong></td>
+      <td align="center">Sequential / Naive FCFS</td>
+      <td align="center"><strong>CPM + HEFT + Simulated Annealing</strong></td>
+    </tr>
+    <tr>
+      <td><strong>Time vs. Cost Optimization</strong></td>
+      <td align="center">None</td>
+      <td align="center"><strong>Multi-Objective Pareto Frontier</strong></td>
+    </tr>
+    <tr>
+      <td><strong>Mid-Flight Agent Crash</strong></td>
+      <td align="center">Entire pipeline fails</td>
+      <td align="center"><strong>Fault Isolation &amp; Instant Replan</strong></td>
+    </tr>
+    <tr>
+      <td><strong>Framework Compatibility</strong></td>
+      <td align="center">Locked to one framework</td>
+      <td align="center"><strong>HTTP Webhooks + Python SDK + MCP</strong></td>
+    </tr>
+    <tr>
+      <td><strong>Agency Governance</strong></td>
+      <td align="center">DIY</td>
+      <td align="center"><strong>Workspaces, Approval Gates &amp; SLA PDF</strong></td>
+    </tr>
+  </tbody>
+</table>
 
 </div>
 
 ---
 
-## ✨ Core Features
+<h2>✨ Core Features</h2>
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🧠 Algorithmic Planning & Arena</h3>
+      <h3>🧠 Algorithmic Planning &amp; Arena</h3>
       <ul>
-        <li><strong>AI & Template Decomposition</strong>: Converts natural-language missions into validated DAGs via Gemini (<code>decomposer.py</code>) or reusable templates.</li>
+        <li><strong>AI &amp; Template Decomposition</strong>: Converts natural-language missions into validated DAGs via Gemini (<code>decomposer.py</code>) or reusable saved templates.</li>
         <li><strong>Critical Path Method (CPM)</strong>: Computes <code>ES</code>, <code>EF</code>, <code>LS</code>, <code>LF</code>, float, and zero-slack bottlenecks.</li>
         <li><strong>4-Algorithm Benchmark</strong>: Compares <strong>FCFS</strong>, <strong>Greedy</strong>, <strong>HEFT</strong>, and <strong>Simulated Annealing</strong> side-by-side.</li>
-        <li><strong>Pareto Frontier & Stress Test</strong>: Interactive Time-vs-Cost curve + 25-DAG randomized chaos recovery benchmark.</li>
+        <li><strong>Pareto Frontier &amp; Stress Test</strong>: Interactive Time-vs-Cost trade-off curve + 25-DAG randomized chaos recovery benchmark.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
-      <h3>🛡️ Real-Time Engine & Governance</h3>
+      <h3>🛡️ Real-Time Engine &amp; Governance</h3>
       <ul>
         <li><strong>Self-Healing Execution</strong>: Isolates crashed agents, preserves completed work, tracks <code>wasted_cost</code>, and replans pending tasks.</li>
         <li><strong>Context Chaining</strong>: Passes upstream <code>dependency_outputs</code> directly into downstream tasks.</li>
-        <li><strong>Human Approval Gates & Budget Kill-Switch</strong>: Pause risky steps for sign-off and cap max mission spend.</li>
-        <li><strong>Live Debugger</strong>: Pause, Resume, Single-Tick Step, and <code>0.5x–4.0x</code> speed control.</li>
+        <li><strong>Human Approval Gates &amp; Budget Kill-Switch</strong>: Pause risky steps for sign-off and cap max mission spend (<code>Max $</code>).</li>
+        <li><strong>Live Debugger &amp; Cron</strong>: Pause, Resume, Single-Tick Step, <code>0.5x–4.0x</code> speed control, and recurring schedules.</li>
       </ul>
     </td>
   </tr>
@@ -65,17 +93,17 @@ Modern multi-agent frameworks (**LangGraph**, **CrewAI**, **AutoGen**) excel at 
     <td width="50%" valign="top">
       <h3>🔌 Universal Multi-Agent Compatibility</h3>
       <ul>
-        <li><strong>Remote HTTP / Webhook Workers</strong>: Register LangGraph, CrewAI, AutoGen, or custom agents with HMAC-SHA256 signatures & exponential backoff retries.</li>
+        <li><strong>Remote HTTP / Webhook Workers</strong>: Register LangGraph, CrewAI, AutoGen, or custom agents with HMAC-SHA256 signatures &amp; exponential backoff retries.</li>
         <li><strong>Heartbeat Watchdog</strong>: Circuit breaker trips automatically if a remote worker stops responding.</li>
-        <li><strong>Python SDK & Local MCP Server</strong>: Drop-in <code>SwarmClient</code> (<code>sdk/</code>) and stdio MCP server (<code>mcp_server/server.py</code>).</li>
+        <li><strong>Python SDK &amp; Local MCP Server</strong>: Drop-in <code>SwarmClient</code> (<code>sdk/</code>) and stdio MCP server (<code>mcp_server/server.py</code>).</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <h3>📊 Enterprise Control Plane UI</h3>
       <ul>
-        <li><strong>Dual Theme</strong>: Crisp <em>Carbon Executive</em> (Dark) & <em>Alabaster Studio</em> (Light) themes.</li>
-        <li><strong>Multi-Workspace Isolation</strong>: Separate clients, API keys (<code>Starter / Pro / Agency</code> quotas), and Slack/Discord/n8n webhooks.</li>
-        <li><strong>Audit & SLA Reports</strong>: Agent Reliability Leaderboard + CSV, JSON, and Printable PDF SLA exports.</li>
+        <li><strong>Dual Theme</strong>: Crisp <em>Carbon Executive</em> (Dark) &amp; <em>Alabaster Studio</em> (Light) themes.</li>
+        <li><strong>Multi-Workspace Isolation</strong>: Separate clients, tiered API keys (<code>Starter / Pro / Agency</code> quotas), and Slack/Discord/n8n webhooks.</li>
+        <li><strong>Audit &amp; SLA Reports</strong>: Agent Reliability Leaderboard + CSV, JSON, and Printable PDF SLA exports.</li>
       </ul>
     </td>
   </tr>
@@ -83,9 +111,10 @@ Modern multi-agent frameworks (**LangGraph**, **CrewAI**, **AutoGen**) excel at 
 
 ---
 
-## 🚀 Quickstart
+<h2>🚀 Quickstart</h2>
 
-### 1. Start the Backend (`port 8001`)
+<h3>1. Start the Backend (<code>port 8001</code>)</h3>
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -96,20 +125,21 @@ cd backend
 uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
-### 2. Start the Frontend (`port 5173`)
+<h3>2. Start the Frontend (<code>port 5173</code>)</h3>
+
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-Open **`http://localhost:5173`** in your browser.
+<p>Open <strong><a href="http://localhost:5173">http://localhost:5173</a></strong> in your browser.</p>
 
 ---
 
-## 🔌 Connect External Multi-Agent Workers
+<h2>🔌 Connect External Multi-Agent Workers</h2>
 
-Wrap any existing agent with a `POST /execute` endpoint (see [`sdk/example_worker.py`](sdk/example_worker.py)) or use [`sdk/swarmforge_client.py`](sdk/swarmforge_client.py):
+<p>Wrap any existing agent with a <code>POST /execute</code> endpoint (see <code>sdk/example_worker.py</code>) or use <code>sdk/swarmforge_client.py</code>:</p>
 
 ```python
 from sdk.swarmforge_client import SwarmClient
@@ -124,7 +154,8 @@ client.register_agent(
 client.create_and_start_mission("Audit and launch SaaS MVP")
 ```
 
-### MCP Server Configuration (Claude Desktop / Cursor / Antigravity)
+<h3>MCP Server Configuration (Claude Desktop / Cursor / Antigravity)</h3>
+
 ```json
 {
   "mcpServers": {
@@ -139,7 +170,7 @@ client.create_and_start_mission("Audit and launch SaaS MVP")
 
 ---
 
-## 📁 Repository Structure
+<h2>📁 Repository Structure</h2>
 
 ```text
 swarmforge-main/
@@ -161,6 +192,3 @@ swarmforge-main/
 <div align="center">
   <sub>Built with FastAPI, React Flow, SQLite, and Algorithmic Scheduling (CPM · HEFT · Simulated Annealing · Pareto).</sub>
 </div>
-=======
-# swarmforge
->>>>>>> ea68eea0f43573061279b7273787099972f69876
