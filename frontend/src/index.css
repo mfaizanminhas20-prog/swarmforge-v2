@@ -1,0 +1,215 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme='carbon'] {
+  color-scheme: dark;
+  --sf-canvas: #0e0f12;
+  --sf-panel: #15171c;
+  --sf-card: #1c1f26;
+  --sf-inset: #111318;
+  --sf-border: #272b36;
+  --sf-text: #f4f5f7;
+  --sf-muted: #949aa8;
+  --sf-accent: #f97316;
+  --sf-accent-hover: #ea580c;
+  --sf-grid: #272b36;
+}
+
+[data-theme='studio'] {
+  color-scheme: light;
+  --sf-canvas: #f7f6f2;
+  --sf-panel: #ffffff;
+  --sf-card: #faf9f6;
+  --sf-inset: #f2f1ec;
+  --sf-border: #e2dfd7;
+  --sf-text: #16161a;
+  --sf-muted: #64625c;
+  --sf-accent: #ea580c;
+  --sf-accent-hover: #c2410c;
+  --sf-grid: #e2dfd7;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--sf-canvas);
+    color: var(--sf-text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-canvas {
+  background-color: var(--sf-canvas);
+  color: var(--sf-text);
+}
+
+.sf-panel {
+  background-color: var(--sf-panel);
+  border: 1px solid var(--sf-border);
+}
+
+.sf-card {
+  background-color: var(--sf-card);
+  border: 1px solid var(--sf-border);
+}
+
+.sf-inset {
+  background-color: var(--sf-inset);
+  border: 1px solid var(--sf-border);
+}
+
+.sf-text {
+  color: var(--sf-text);
+}
+
+.sf-muted {
+  color: var(--sf-muted);
+}
+
+.sf-accent-btn {
+  background-color: var(--sf-accent);
+  color: #ffffff;
+}
+
+.sf-accent-btn:hover {
+  background-color: var(--sf-accent-hover);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease,
+    opacity 180ms ease;
+}
+
+input,
+select {
+  color: var(--sf-text);
+}
+
+input::placeholder {
+  color: var(--sf-muted);
+}
+
+[data-theme='studio'] [class~='text-slate-50'],
+[data-theme='studio'] [class~='text-slate-100'],
+[data-theme='studio'] [class~='text-slate-200'] {
+  color: var(--sf-text) !important;
+}
+
+[data-theme='studio'] [class~='text-slate-300'],
+[data-theme='studio'] [class~='text-slate-400'],
+[data-theme='studio'] [class~='text-slate-500'],
+[data-theme='studio'] [class~='text-slate-600'] {
+  color: var(--sf-muted) !important;
+}
+
+[data-theme='studio'] [class*='bg-[#0B0D12]'],
+[data-theme='studio'] [class*='bg-[#0E1117]'],
+[data-theme='studio'] [class*='bg-[#100f0e]'],
+[data-theme='studio'] [class*='bg-[#111318]'],
+[data-theme='studio'] [class*='bg-[#171B24]'],
+[data-theme='studio'] [class*='bg-[#1A1814]'],
+[data-theme='studio'] [class*='bg-[#121D1A]'],
+[data-theme='studio'] [class*='bg-[#201417]'],
+[data-theme='studio'] [class*='bg-slate-800'],
+[data-theme='studio'] [class*='bg-slate-900'] {
+  background-color: var(--sf-card) !important;
+}
+
+[data-theme='studio'] [class*='border-[#222733]'],
+[data-theme='studio'] [class*='border-[#262C3A]'],
+[data-theme='studio'] [class*='border-slate-700'] {
+  border-color: var(--sf-border) !important;
+}
+
+[data-theme='studio'] .react-flow__background pattern circle {
+  fill: var(--sf-grid);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--sf-border);
+  border-radius: 9999px;
+}
+
+/* React Flow theme integration */
+.react-flow__node {
+  cursor: pointer;
+}
+
+.react-flow__controls {
+  background: var(--sf-panel) !important;
+  border: 1px solid var(--sf-border) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border-bottom: 1px solid var(--sf-border) !important;
+  fill: var(--sf-muted) !important;
+  color: var(--sf-muted) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--sf-card) !important;
+  fill: var(--sf-text) !important;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.react-flow__minimap {
+  background: var(--sf-panel) !important;
+  border: 1px solid var(--sf-border) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.react-flow__minimap-mask {
+  fill: color-mix(in srgb, var(--sf-canvas) 78%, transparent);
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
+
+@keyframes sfDashFlow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.react-flow__edge.edge-running path.react-flow__edge-path {
+  stroke-dasharray: 6 4;
+  animation: sfDashFlow 0.8s linear infinite;
+}
+
+.react-flow__edge.edge-critical path.react-flow__edge-path {
+  stroke-dasharray: 6 4;
+  animation: sfDashFlow 1.4s linear infinite;
+}
