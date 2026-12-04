@@ -5,17 +5,19 @@
       "root": "backend",
       "framework": "fastapi"
     },
-    "sdk": {
-      "root": "sdk",
-      "runtime": "python"
+    "frontend": {
+      "root": "frontend",
+      "framework": "vite"
     }
   },
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": { "service": "backend" }
+    },
+    {
       "source": "/(.*)",
-      "destination": {
-        "service": "backend"
-      }
+      "destination": { "service": "frontend" }
     }
   ]
 }
