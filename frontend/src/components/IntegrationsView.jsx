@@ -91,7 +91,7 @@ export default function IntegrationsView({
         swarmforge: {
           command: 'python',
           args: ['mcp_server/server.py'],
-          env: { SWARMFORGE_API_URL: 'http://127.0.0.1:8001' },
+          env: { SWARMFORGE_API_URL: 'http://127.0.0.1:8000' },
         },
       },
     },
@@ -102,7 +102,7 @@ export default function IntegrationsView({
   const sdkSnippet = `from sdk.swarmforge_client import SwarmClient
 
 client = SwarmClient(
-    base_url="http://127.0.0.1:8001",
+    base_url="http://127.0.0.1:8000",
     api_key="${newlyCreatedKey || 'sf_live_your_key'}"
 )
 

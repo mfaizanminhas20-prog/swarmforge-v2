@@ -11,6 +11,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 from pathlib import Path
 from typing import Any, Iterable, List, Literal, Optional, Sequence, Set, Tuple
 
@@ -59,6 +60,42 @@ class MissionPlanSchema(BaseModel):
     """Combined dynamic agents + DAG tasks schema."""
     agents: List[AgentItem]
     tasks: List[TaskItem]
+
+
+def _parse_model_json(text: str) -> Any:
+    """Parse JSON from plain text, fenced markdown, or a surrounding explanation."""
+    clean_text = text.strip()
+    clean_text = re.sub(
+        r"\A```(?:json)?[ \t]*\r?\n?", "", clean_text, count=1, flags=re.IGNORECASE
+    )
+    clean_text = re.sub(r"\s*```\s*\Z", "", clean_text, count=1)
+
+    try:
+        return json.loads(clean_text)
+    except json.JSONDecodeError as original_error:
+        decoder = json.JSONDecoder()
+        for index, character in enumerate(clean_text):
+            if character in "{[":
+                try:
+                    parsed, _ = decoder.raw_decode(clean_text, index)
+                    return parsed
+                except json.JSONDecodeError:
+                    continue
+        raise original_error
+
+
+def _parse_mission_plan_response(response: Any) -> Any:
+    """Prefer the SDK's structured result, falling back to parsing response text."""
+    parsed = getattr(response, "parsed", None)
+    if isinstance(parsed, BaseModel):
+        return parsed.model_dump()
+    if isinstance(parsed, (dict, list)):
+        return parsed
+
+    text = getattr(response, "text", None)
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("Gemini returned neither a parsed plan nor response text")
+    return _parse_model_json(text)
 
 
 def load_task_schema() -> dict[str, Any]:
@@ -353,12 +390,23 @@ async def decompose_mission(
     if client is None:
         api_key = os.environ.get("GEMINI_API_KEY")
         if not api_key:
+            logger.warning(
+                "GEMINI_API_KEY not found for dynamic decomposition; raw model output preview=%r",
+                "<unavailable>",
+            )
             return load_fallback_tasks(), list(fallback_agents), "fallback"
         try:
             client = genai.Client(api_key=api_key)
-        except Exception:
+        except Exception as exc:
+            logger.exception(
+                "Failed to initialize Gemini client for dynamic decomposition (%r); "
+                "raw model output preview=%r",
+                exc,
+                "<unavailable>",
+            )
             return load_fallback_tasks(), list(fallback_agents), "fallback"
 
+    raw_output: Optional[str] = None
     try:
         task_schema = load_task_schema()
         system_instruction = (
@@ -386,7 +434,14 @@ async def decompose_mission(
             ),
             timeout=18.0,
         )
-        raw = json.loads(response.text.strip())
+        raw_output = getattr(response, "text", None)
+        if not isinstance(raw_output, str) or not raw_output:
+            parsed_output = getattr(response, "parsed", None)
+            if isinstance(parsed_output, BaseModel):
+                raw_output = parsed_output.model_dump_json()
+            elif parsed_output is not None:
+                raw_output = json.dumps(parsed_output, default=str)
+        raw = MissionPlanSchema.model_validate(_parse_mission_plan_response(response)).model_dump()
         raw_agents = raw.get("agents", [])
         raw_tasks = raw.get("tasks", [])
         if not (3 <= len(raw_agents) <= 6):
@@ -408,5 +463,10 @@ async def decompose_mission(
         tasks = validate_tasks(raw_tasks, task_schema, vocab)
         return tasks, agents, "gemini"
     except Exception as exc:
-        logger.warning("Dynamic agent+task decomposition fell back (%s)", exc)
+        preview = raw_output[:1000] if isinstance(raw_output, str) and raw_output else "<unavailable>"
+        logger.exception(
+            "Dynamic agent+task decomposition fell back (%r); raw model output preview=%r",
+            exc,
+            preview,
+        )
         return load_fallback_tasks(), list(fallback_agents), "fallback"

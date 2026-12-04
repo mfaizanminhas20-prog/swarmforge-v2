@@ -430,7 +430,7 @@ def test_websocket_snapshot_and_events_in_order(client: TestClient) -> None:
 
     client.post("/mission", json={"fixture": "rest_api"})
 
-    with client.websocket_connect("/ws") as ws:
+    with client.websocket_connect("/ws", headers={"origin": "http://localhost:5173"}) as ws:
         # First message on connect is snapshot
         first_msg = ws.receive_json()
         assert first_msg["type"] == "snapshot"

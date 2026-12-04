@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatEventToLog, formatSimClock } from '../utils/dagLayout';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8001';
-const WS_URL = import.meta.env.VITE_WS_URL || 'ws://127.0.0.1:8001/ws';
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+const WS_URL =
+  import.meta.env.VITE_WS_URL || `${API_BASE.replace(/^http/, 'ws')}/ws`;
 
 export function useSwarmSocket() {
   const [wsStatus, setWsStatus] = useState('connecting'); // connecting | connected | disconnected

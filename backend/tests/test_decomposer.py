@@ -17,7 +17,9 @@ from fastapi.testclient import TestClient
 from app.algorithms.models import Agent, Task
 from app.decomposer import (
     DecomposerValidationError,
+    MissionPlanSchema,
     decompose,
+    decompose_mission,
     extract_skill_vocabulary,
     load_fallback_tasks,
     load_task_schema,
@@ -109,8 +111,9 @@ VALID_TASKS_DATA = [
 
 
 class MockResponse:
-    def __init__(self, text: str) -> None:
+    def __init__(self, text: str, parsed: Any = None) -> None:
         self.text = text
+        self.parsed = parsed
 
 
 class MockModels:
@@ -314,6 +317,91 @@ async def test_decomposer_rate_limit_error_falls_back() -> None:
     assert source == "fallback"
     assert len(tasks) == 12
     assert len(mock_client.models.call_history) == 1
+
+
+@pytest.mark.parametrize(
+    ("prefix", "suffix"),
+    [
+        ("```json\n", "\n```"),
+        ("Mission plan:\n```json\n", "\n```\nDone."),
+        ("```json ", " ```"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_dynamic_decomposer_parses_fenced_json_with_surrounding_text(
+    prefix: str, suffix: str
+) -> None:
+    agents_data = [
+        {"id": "a1", "name": "Planner", "skills": ["planning", "backend"], "speed": 1.0, "cost_per_unit": 2.0},
+        {"id": "a2", "name": "Builder", "skills": ["planning", "database"], "speed": 1.0, "cost_per_unit": 2.0},
+        {"id": "a3", "name": "Tester", "skills": ["planning", "testing"], "speed": 1.0, "cost_per_unit": 2.0},
+    ]
+    tasks_data = copy.deepcopy(VALID_TASKS_DATA)
+    for task in tasks_data:
+        task["required_skill"] = "planning"
+    response_text = (
+        prefix
+        + "```json\n"
+        + json.dumps({"agents": agents_data, "tasks": tasks_data})
+        + "\n```"
+        + suffix
+    )
+    mock_client = MockClient([MockResponse(response_text)])
+
+    tasks, agents, source = await decompose_mission(
+        "Plan a system", get_default_agents(), client=mock_client
+    )
+
+    assert source == "gemini"
+    assert len(agents) == 3
+    assert len(tasks) == 7
+    config = mock_client.models.call_history[0]["config"]
+    assert config.response_mime_type == "application/json"
+    assert config.response_schema
+
+
+@pytest.mark.asyncio
+async def test_dynamic_decomposer_uses_sdk_parsed_result() -> None:
+    agents_data = [
+        {"id": "a1", "name": "Planner", "skills": ["planning", "backend"], "speed": 1.0, "cost_per_unit": 2.0},
+        {"id": "a2", "name": "Builder", "skills": ["planning", "database"], "speed": 1.0, "cost_per_unit": 2.0},
+        {"id": "a3", "name": "Tester", "skills": ["planning", "testing"], "speed": 1.0, "cost_per_unit": 2.0},
+    ]
+    tasks_data = copy.deepcopy(VALID_TASKS_DATA)
+    for task in tasks_data:
+        task["required_skill"] = "planning"
+    parsed = MissionPlanSchema.model_validate({"agents": agents_data, "tasks": tasks_data})
+    mock_client = MockClient([MockResponse("", parsed=parsed)])
+
+    tasks, agents, source = await decompose_mission(
+        "Plan a system", get_default_agents(), client=mock_client
+    )
+
+    assert source == "gemini"
+    assert len(agents) == 3
+    assert len(tasks) == 7
+
+
+@pytest.mark.asyncio
+async def test_dynamic_decomposer_logs_exception_and_output_preview(caplog: Any) -> None:
+    raw_output = "not-json response from model"
+    mock_client = MockClient([MockResponse(raw_output)])
+
+    tasks, agents, source = await decompose_mission(
+        "Plan a system", get_default_agents(), client=mock_client
+    )
+
+    assert source == "fallback"
+    assert len(tasks) == 12
+    assert agents
+    record = next(
+        record
+        for record in caplog.records
+        if "Dynamic agent+task decomposition fell back" in record.message
+    )
+    assert "JSONDecodeError" in record.message
+    assert raw_output in record.message
+    assert record.exc_info is not None
 
 
 # ---------------------------------------------------------------------------
